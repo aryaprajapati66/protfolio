@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perplexity Explorer</title>
+  <style>
+    /* ── Global reset & base ─────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f0f2f8;
+      color: #1e1e2e;
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      margin-bottom: 32px;
+      font-size: 0.95rem;
+    }
+
+    /* ── Cards ───────────────────────────────────────── */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px 32px;
+      max-width: 820px;
+      margin: 0 auto 24px;
+      box-shadow: 0 2px 12px rgba(79,70,229,.08);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #4f46e5;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2 .num {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      border-radius: 50%;
+      width: 26px; height: 26px;
+      font-size: 0.8rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── Buttons ─────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: transform .1s, box-shadow .1s;
+    }
+    .btn:active { transform: scale(.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79,70,229,.35);
+    }
+    .btn-primary:hover { box-shadow: 0 4px 14px rgba(79,70,229,.45); }
+
+    .btn-secondary {
+      background: #ede9fe;
+      color: #4f46e5;
+    }
+    .btn-secondary:hover { background: #ddd6fe; }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #dc2626;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+    .btn-danger:hover { background: #fecaca; }
+
+    .btn-preset {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1.5px solid #bbf7d0;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+    }
+    .btn-preset:hover { background: #dcfce7; }
+
+    /* ── Sample sentence buttons ─────────────────────── */
+    .sample-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* ── Text input ──────────────────────────────────── */
+    textarea, input[type="text"], input[type="number"] {
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color .2s;
+      font-family: inherit;
+      background: #fafafa;
+    }
+    textarea:focus, input[type="text"]:focus, input[type="number"]:focus {
+      border-color: #4f46e5;
+      background: #fff;
+    }
+
+    #sentence-input {
+      width: 100%;
+      resize: vertical;
+      min-height: 68px;
+      margin-bottom: 14px;
+    }
+
+    /* ── Status line ─────────────────────────────────── */
+    #status {
+      margin-top: 12px;
+      font-size: 0.875rem;
+      min-height: 20px;
+      color: #6b7280;
+    }
+    #status.loading { color: #d97706; }
+    #status.ready   { color: #16a34a; }
+    #status.error   {
+      color: #dc2626;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 600;
+    }
+
+    /* ── Download progress bar ───────────────────────── */
+    #progress-wrap {
+      display: none;
+      margin-top: 14px;
+      background: #f3f4f6;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+      transition: width .25s ease;
+    }
+    #progress-label {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: #6b7280;
+      display: none;
+    }
+
+    /* ── Spinner animation ───────────────────────────── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid #d1d5db;
+      border-top-color: #4f46e5;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    /* ── Probability table ───────────────────────────── */
+    .token-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      margin-bottom: 24px;
+    }
+    .token-table th {
+      text-align: left;
+      padding: 8px 12px;
+      background: #f5f3ff;
+      color: #4f46e5;
+      font-weight: 700;
+      border-bottom: 2px solid #ede9fe;
+    }
+    .token-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #f3f4f6;
+      vertical-align: middle;
+    }
+    .token-table tr:last-child td { border-bottom: none; }
+    .token-table tr:hover td { background: #faf5ff; }
+
+    .token-pill {
+      display: inline-block;
+      background: #ede9fe;
+      color: #4f46e5;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* ── Steps block ─────────────────────────────────── */
+    .steps-block {
+      background: #faf5ff;
+      border: 1.5px solid #ede9fe;
+      border-radius: 12px;
+      padding: 20px 24px;
+    }
+    .step { margin-bottom: 14px; }
+    .step:last-child { margin-bottom: 0; }
+    .step-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #7c3aed;
+      margin-bottom: 4px;
+    }
+    .step-math {
+      font-family: monospace;
+      font-size: 0.88rem;
+      color: #374151;
+      word-break: break-all;
+      background: #fff;
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .perplexity-value {
+      font-size: 2.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ── Next-token bars ─────────────────────────────── */
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .bar-label {
+      font-family: monospace;
+      font-size: 0.82rem;
+      width: 110px;
+      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #374151;
+    }
+    .bar-track {
+      flex: 1;
+      background: #f3f4f6;
+      border-radius: 999px;
+      height: 22px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #818cf8, #a78bfa);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+      min-width: 36px;
+      transition: width .4s ease;
+    }
+    .bar-row.top-token .bar-fill {
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+    }
+    .bar-row.top-token .bar-label { font-weight: 700; color: #4f46e5; }
+
+    /* ── Section 4: manual rows ──────────────────────── */
+    .manual-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .manual-row input[type="text"]   { width: 130px; }
+    .manual-row input[type="number"] { width: 90px; }
+    .manual-row .row-num {
+      width: 24px;
+      text-align: right;
+      color: #9ca3af;
+      font-size: 0.85rem;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .simulated-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: #9ca3af;
+      background: #f3f4f6;
+      border-radius: 6px;
+      padding: 2px 8px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    /* ── Placeholder text ────────────────────────────── */
+    .placeholder {
+      text-align: center;
+      color: #d1d5db;
+      font-size: 0.9rem;
+      padding: 24px 0;
+    }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media (max-width: 600px) {
+      .card { padding: 20px 16px; }
+      h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>🧮 Perplexity Explorer</h1>
+<p class="subtitle">See how a real language model scores any sentence — step by step.</p>
+
+<!-- ══════════════════════════════════════════════════════
+     SECTION 1 — Type a sentence & run the model
+════════════════════════════════════════════════════════ -->
+<div class="card" id="card-input">
+  <h2><span class="num">1</span> Type a sentence</h2>
+
+  <!-- Sample sentence quick-fill buttons -->
+  <div class="sample-row">
+    <button class="btn btn-secondary" onclick="fillSample('I love Python')">I love Python</button>
+    <button class="btn btn-secondary" onclick="fillSample('Python love I')">Python love I</button>
+    <button class="btn btn-secondary" onclick="fillSample('The capital of France is Paris')">The capital of France is Paris</button>
+  </div>
+
+  <!-- The main text input -->
+  <textarea id="sentence-input" placeholder="Type your sentence here…">I love Python</textarea>
+
+  <!-- Run button -->
+  <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+    <button class="btn btn-primary" id="calc-btn" onclick="runModel()">▶ Calculate perplexity</button>
+    <span id="status">Model not loaded yet — click the button to start.</span>
+  </div>
+
+  <!-- Download progress bar (hidden until download starts) -->
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+  <div id="progress-label"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SECTION 2 — Token probability table + perplexity
+════════════════════════════════════════════════════════ -->
+<div class="card" id="card-probs">
+  <h2><span class="num">2</span> Probability of each token → Perplexity</h2>
+  <div id="model-results">
+    <p class="placeholder">Results will appear here after you click "Calculate perplexity".</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SECTION 3 — What does the model predict next?
+════════════════════════════════════════════════════════ -->
+<div class="card" id="card-next">
+  <h2><span class="num">3</span> What does the model predict next?</h2>
+  <div id="next-token-results">
+    <p class="placeholder">Top next-token predictions will appear here.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SECTION 4 — Try it by hand (simulated)
+════════════════════════════════════════════════════════ -->
+<div class="card" id="card-manual">
+  <h2>
+    <span class="num">4</span>
+    Try it by hand
+    <span class="simulated-label">Simulated, not from the model</span>
+  </h2>
+
+  <!-- Preset buttons for section 4 -->
+  <div class="preset-row">
+    <button class="btn btn-preset" onclick="applyPreset('love')">I love Python (0.5, 0.8, 0.2)</button>
+    <button class="btn btn-preset" onclick="applyPreset('uniform')">All 1/8 (8 × 0.125)</button>
+    <button class="btn btn-preset" onclick="applyPreset('surprise')">One surprising word (0.9, 0.9, 0.9, 0.01)</button>
+  </div>
+
+  <!-- Rows of token + probability inputs -->
+  <div id="manual-rows"></div>
+
+  <!-- Add token button -->
+  <button class="btn btn-secondary" style="margin-top:8px" onclick="addManualRow()">+ Add token</button>
+
+  <!-- Live table + steps for section 4 -->
+  <div id="manual-results" style="margin-top:24px"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     ALL JAVASCRIPT (ES module for Transformers.js)
+════════════════════════════════════════════════════════ -->
+<script type="module">
+  // ── Imports from Hugging Face Transformers.js (CDN) ──
+  import {
+    AutoTokenizer,
+    AutoModelForCausalLM,
+    Tensor,
+    env
+  } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
+
+  // Allow downloading models from the HuggingFace Hub
+  env.allowRemoteModels  = true;
+  env.allowLocalModels   = false;
+
+  // ── Cached model and tokenizer (loaded once) ─────────
+  let tokenizer = null;
+  let model     = null;
+
+  // ── Helpers: set status line ─────────────────────────
+  function setStatus(msg, cls = "") {
+    const el = document.getElementById("status");
+    el.innerHTML = msg;   // allow <span class="spinner"> inside
+    el.className = cls;
+  }
+
+  // ── Progress bar helpers ──────────────────────────────
+  // Shows / updates the download bar based on Transformers.js progress events
+  const progressWrap  = document.getElementById("progress-wrap");
+  const progressBar   = document.getElementById("progress-bar");
+  const progressLabel = document.getElementById("progress-label");
+
+  // Track per-file progress: { filename → { loaded, total } }
+  const fileProgress = {};
+
+  function showProgress() {
+    progressWrap.style.display  = "block";
+    progressLabel.style.display = "block";
+  }
+  function hideProgress() {
+    progressWrap.style.display  = "none";
+    progressLabel.style.display = "none";
+    progressBar.style.width     = "0%";
+    for (const k in fileProgress) delete fileProgress[k];
+  }
+
+  // Called by Transformers.js for each chunk downloaded
+  function onProgress(evt) {
+    // evt = { status, file, loaded, total, name, … }
+    if (evt.status !== "progress" || !evt.file) return;
+
+    fileProgress[evt.file] = { loaded: evt.loaded || 0, total: evt.total || 0 };
+
+    // Sum all files for an aggregate percentage
+    let totalLoaded = 0, totalBytes = 0;
+    for (const f of Object.values(fileProgress)) {
+      totalLoaded += f.loaded;
+      totalBytes  += f.total;
+    }
+
+    const pct = totalBytes > 0 ? Math.round((totalLoaded / totalBytes) * 100) : 0;
+    progressBar.style.width = pct + "%";
+
+    // Human-readable MB label
+    const mb  = (totalLoaded / 1048576).toFixed(1);
+    const tot = totalBytes > 0 ? (totalBytes / 1048576).toFixed(1) + " MB" : "…";
+    const fname = evt.file.split("/").pop(); // just the filename
+    progressLabel.textContent = `${fname}  ${mb} / ${tot}  (${pct}%)`;
+  }
+
+  // ── Numerically stable softmax (loop, not spread) ────
+  // Using a loop avoids stack overflow on 50k-element vocab arrays
+  function softmax(arr) {
+    let max = -Infinity;
+    for (let i = 0; i < arr.length; i++) if (arr[i] > max) max = arr[i];
+    let sum = 0;
+    const out = new Float64Array(arr.length);
+    for (let i = 0; i < arr.length; i++) { out[i] = Math.exp(arr[i] - max); sum += out[i]; }
+    for (let i = 0; i < arr.length; i++) out[i] /= sum;
+    return out;
+  }
+
+  // ── Fill textarea from a sample button ───────────────
+  window.fillSample = function(text) {
+    document.getElementById("sentence-input").value = text;
+  };
+
+  // ── Escape HTML special characters ────────────────────
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // ── Main: load model (once) + run inference ───────────
+  window.runModel = async function() {
+    const sentence = document.getElementById("sentence-input").value.trim();
+    if (!sentence) { setStatus("Please type a sentence first.", "error"); return; }
+
+    // ── Load tokenizer + model on first use ───────────
+    if (!tokenizer || !model) {
+      const btn = document.getElementById("calc-btn");
+      btn.disabled = true;                        // prevent double-click
+      btn.style.opacity = "0.6";
+
+      setStatus('<span class="spinner"></span>Downloading the model… (first load ~50 MB)', "loading");
+      showProgress();
+
+      try {
+        // progress_callback fires for every downloaded chunk
+        tokenizer = await AutoTokenizer.from_pretrained(
+          "Xenova/distilgpt2",
+          { progress_callback: onProgress }
+        );
+        setStatus('<span class="spinner"></span>Tokenizer ready — loading weights…', "loading");
+
+        model = await AutoModelForCausalLM.from_pretrained(
+          "Xenova/distilgpt2",
+          { dtype: "q8", progress_callback: onProgress }   // q8 = ~50 MB
+        );
+
+        hideProgress();
+        btn.disabled    = false;
+        btn.style.opacity = "1";
+        setStatus("✅ Model ready", "ready");
+      } catch (err) {
+        hideProgress();
+        btn.disabled    = false;
+        btn.style.opacity = "1";
+        tokenizer = null; model = null;           // allow retry
+        setStatus("❌ Error loading model: " + err.message, "error");
+        console.error(err);
+        return;
+      }
+    }
+
+    setStatus('<span class="spinner"></span>Running inference…', "loading");
+
+    try {
+      // ── Step A: tokenise the sentence ─────────────────
+      // In Transformers.js v3, calling tokenizer(text) returns
+      // { input_ids, attention_mask, … } where input_ids is a Tensor.
+      // We extract the raw id list from its .data property.
+      const encoded     = await tokenizer(sentence, { add_special_tokens: false });
+      const sentenceIds = Array.from(encoded.input_ids.data).map(Number);
+      // sentenceIds is now a plain JS number array, e.g. [40, 1842, 11361]
+
+      // ── Step B: prepend BOS (50256) ───────────────────
+      // This lets position 0 predict the first real token
+      const BOS      = 50256;
+      const inputIds = [BOS, ...sentenceIds];
+
+      // ── Step C: build input tensor [1, seqLen] ────────
+      const inputTensor = new Tensor(
+        "int64",
+        BigInt64Array.from(inputIds.map(BigInt)),
+        [1, inputIds.length]
+      );
+
+      // ── Step D: build attention_mask and position_ids ─────
+      // attention_mask: all 1s — tell the model every token is real (not padding)
+      const attMask = new Tensor(
+        "int64",
+        BigInt64Array.from(inputIds.map(() => 1n)),
+        [1, inputIds.length]
+      );
+
+      // position_ids: 0, 1, 2, … seqLen-1 — absolute position of each token
+      const posIds = new Tensor(
+        "int64",
+        BigInt64Array.from(inputIds.map((_, i) => BigInt(i))),
+        [1, inputIds.length]
+      );
+
+      // ── Step E: forward pass → logits [1, seqLen, vocab] ─
+      const output    = await model({
+        input_ids:      inputTensor,
+        attention_mask: attMask,
+        position_ids:   posIds
+      });
+      const logits    = output.logits;          // Tensor, flat data in .data
+      const seqLen    = inputIds.length;
+      const vocabSize = logits.dims[2];         // 50257 for distilgpt2
+
+      // logits.data is a Float32Array laid out as [batch=0, pos, vocab]
+      // For batch 0: flat index = pos * vocabSize + tokenId
+      function getLogitRow(pos) {
+        // Returns a typed subarray view (no copy) for one position
+        const start = pos * vocabSize;
+        return logits.data.subarray(start, start + vocabSize);
+      }
+
+      // ── Step E: probability of each real token ─────────
+      // token sentenceIds[i] sits at position i+1 in inputIds.
+      // The logits that predict it are at position i (the token BEFORE it).
+      const tokens = [];
+      for (let i = 0; i < sentenceIds.length; i++) {
+        const tokenId  = sentenceIds[i];
+        const row      = getLogitRow(i);       // logits before this token
+        const probs    = softmax(row);
+        const prob     = probs[tokenId];
+        // decode a single token id back to a string
+        const label    = tokenizer.decode([tokenId], { skip_special_tokens: false });
+        tokens.push({ label, prob });
+      }
+
+      // ── Step F: top-8 next tokens after the last position ─
+      const lastRow   = getLogitRow(seqLen - 1);
+      const lastProbs = softmax(lastRow);
+
+      // Find top-8 indices by sorting a plain index array
+      const top8 = Array.from({ length: vocabSize }, (_, i) => i)
+        .sort((a, b) => lastProbs[b] - lastProbs[a])
+        .slice(0, 8)
+        .map(id => ({
+          label: tokenizer.decode([id], { skip_special_tokens: false }),
+          prob:  lastProbs[id]
+        }));
+
+      // ── Render all three output sections ─────────────
+      renderTokenResults("model-results", tokens);
+      renderNextTokens(top8);
+      setStatus("✅ Done — model output above", "ready");
+      const btn2 = document.getElementById("calc-btn");
+      btn2.disabled = false; btn2.style.opacity = "1";
+
+    } catch (err) {
+      setStatus("❌ Inference error: " + err.message, "error");
+      console.error(err);
+      const btn = document.getElementById("calc-btn");
+      btn.disabled = false; btn.style.opacity = "1";
+    }
+  };
+
+  // ══════════════════════════════════════════════════════
+  // Shared rendering helpers
+  // ══════════════════════════════════════════════════════
+
+  // ── Render token probability table + 3-step perplexity ─
+  function renderTokenResults(containerId, tokens) {
+    const container = document.getElementById(containerId);
+    if (!tokens || tokens.length === 0) {
+      container.innerHTML = '<p class="placeholder">No tokens to display.</p>';
+      return;
+    }
+
+    // Build table rows and accumulate values
+    const invPs    = [];
+    let   negLnSum = 0;
+    let   tableRows = "";
+
+    tokens.forEach((t, i) => {
+      const p    = Math.max(t.prob, 1e-10);   // guard against 0
+      const invP = 1 / p;
+      invPs.push(invP);
+      negLnSum  += -Math.log(p);
+
+      // Replace plain spaces with the visible ␣ symbol
+      const display = String(t.label).replace(/ /g, "␣");
+
+      tableRows += `
+        <tr>
+          <td style="color:#9ca3af">${i + 1}</td>
+          <td><span class="token-pill">${escHtml(display)}</span></td>
+          <td>${p.toFixed(6)}</td>
+          <td>${invP.toFixed(4)}</td>
+        </tr>`;
+    });
+
+    const tableHtml = `
+      <table class="token-table">
+        <thead><tr><th>#</th><th>Token</th><th>Probability P</th><th>1/P</th></tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table>`;
+
+    // ── Step 1: show the multiplication ───────────────
+    const N       = tokens.length;
+    const pplx    = Math.exp(negLnSum / N);   // log-space → no overflow
+    const product = invPs.reduce((a, b) => a * b, 1);
+
+    const parts   = invPs.map(v => v.toFixed(4));
+    const multStr = parts.length > 6
+      ? parts.slice(0, 6).join(" × ") + ` × … (${parts.length} total)`
+      : parts.join(" × ");
+    const productStr = product > 1e9
+      ? product.toExponential(4)
+      : product.toFixed(4);
+
+    const stepsHtml = `
+      <div class="steps-block">
+        <div class="step">
+          <div class="step-label">Step 1 — Multiply all 1/P values</div>
+          <div class="step-math">${escHtml(multStr)} = ${escHtml(productStr)}</div>
+        </div>
+        <div class="step">
+          <div class="step-label">Step 2 — Number of tokens</div>
+          <div class="step-math">N = ${N}</div>
+        </div>
+        <div class="step">
+          <div class="step-label">Step 3 — Perplexity = (product)<sup>1/N</sup></div>
+          <div class="step-math" style="margin-bottom:10px">
+            = exp( average of −ln P ) &nbsp;← log-space to avoid overflow
+          </div>
+          <div class="perplexity-value">${pplx.toFixed(4)}</div>
+        </div>
+      </div>`;
+
+    container.innerHTML = tableHtml + stepsHtml;
+  }
+
+  // ── Render top-8 next-token horizontal bar chart ──────
+  function renderNextTokens(topTokens) {
+    const container = document.getElementById("next-token-results");
+    if (!topTokens || topTokens.length === 0) {
+      container.innerHTML = '<p class="placeholder">No predictions available.</p>';
+      return;
+    }
+
+    const maxProb = topTokens[0].prob;
+    let html = "";
+
+    topTokens.forEach((t, i) => {
+      const pct    = (t.prob * 100).toFixed(2);
+      const barPct = maxProb > 0 ? (t.prob / maxProb * 100).toFixed(1) : "0";
+      const disp   = String(t.label).replace(/ /g, "␣") || "⬜";
+      const isTop  = i === 0;
+
+      html += `
+        <div class="bar-row${isTop ? " top-token" : ""}">
+          <div class="bar-label" title="${escHtml(disp)}">${escHtml(disp)}</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${barPct}%">${pct}%</div>
+          </div>
+        </div>`;
+    });
+
+    container.innerHTML = html;
+  }
+
+  // ══════════════════════════════════════════════════════
+  // SECTION 4 — Manual / simulated perplexity calculator
+  // ══════════════════════════════════════════════════════
+
+  // Internal array of { name, prob } objects
+  let manualTokens = [
+    { name: "I",      prob: 0.5  },
+    { name: "love",   prob: 0.8  },
+    { name: "Python", prob: 0.2  }
+  ];
+
+  // ── Preset datasets ───────────────────────────────────
+  const PRESETS = {
+    love:     [
+      { name: "I",      prob: 0.5  },
+      { name: "love",   prob: 0.8  },
+      { name: "Python", prob: 0.2  }
+    ],
+    uniform:  Array.from({ length: 8 }, (_, i) => ({ name: `t${i+1}`, prob: 0.125 })),
+    surprise: [
+      { name: "good",   prob: 0.9  },
+      { name: "day",    prob: 0.9  },
+      { name: "today",  prob: 0.9  },
+      { name: "WOMBAT", prob: 0.01 }
+    ]
+  };
+
+  // ── Preset button handler ─────────────────────────────
+  window.applyPreset = function(key) {
+    manualTokens = PRESETS[key].map(r => ({ ...r }));
+    renderManualRows();
+    renderManual();
+  };
+
+  // ── Add a new blank row ───────────────────────────────
+  window.addManualRow = function() {
+    manualTokens.push({ name: "token", prob: 0.5 });
+    renderManualRows();
+    renderManual();
+  };
+
+  // ── Remove a row by index ─────────────────────────────
+  window.removeManualRow = function(idx) {
+    if (manualTokens.length <= 1) return; // keep at least one row
+    manualTokens.splice(idx, 1);
+    renderManualRows();
+    renderManual();
+  };
+
+  // ── Handle live edits (called by oninput) ─────────────
+  window.updateManualToken = function(idx, field, value) {
+    if (field === "name") {
+      manualTokens[idx].name = value;
+    } else {
+      let p = parseFloat(value);
+      if (isNaN(p) || p <= 0) p = 0.001;
+      if (p > 1)              p = 1;
+      manualTokens[idx].prob = p;
+    }
+    renderManual(); // only re-render table, not inputs (keeps keyboard focus)
+  };
+
+  // ── Rebuild the input rows ────────────────────────────
+  function renderManualRows() {
+    const container = document.getElementById("manual-rows");
+    let html = "";
+    manualTokens.forEach((t, i) => {
+      html += `
+        <div class="manual-row" id="mrow-${i}">
+          <span class="row-num">${i + 1}.</span>
+          <input type="text"
+            value="${escHtml(t.name)}"
+            placeholder="token"
+            oninput="updateManualToken(${i}, 'name', this.value)"
+          />
+          <span style="color:#9ca3af; font-size:.85rem">P&nbsp;=</span>
+          <input type="number"
+            min="0.001" max="1" step="0.001"
+            value="${t.prob}"
+            oninput="updateManualToken(${i}, 'prob', this.value)"
+          />
+          <button class="btn btn-danger" onclick="removeManualRow(${i})">Remove</button>
+        </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  // ── Re-render only the results table (not the inputs) ─
+  function renderManual() {
+    const tokens = manualTokens.map(t => ({
+      label: t.name,
+      prob:  Math.max(t.prob, 1e-10)
+    }));
+    renderTokenResults("manual-results", tokens);
+  }
+
+  // ── Initialise section 4 on page load ─────────────────
+  renderManualRows();
+  renderManual();
+
+</script>
+</body>
+</html>
