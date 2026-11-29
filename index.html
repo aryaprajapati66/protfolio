@@ -1,881 +1,1621 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Perplexity Explorer</title>
+  <title>Arya Prajapati — Developer Portfolio</title>
+  <meta name="description" content="Personal developer portfolio of Arya Prajapati, Computer Science (AI/ML) student at Newton School of Technology." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* ── Global reset & base ─────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-base: #07070b;
+      --bg-elevated: #0d0e14;
+      --bg-card: #11131b;
+      --bg-card-hover: #161924;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(167, 139, 250, 0.35);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-purple: #8b5cf6;
+      --accent-purple-soft: rgba(139, 92, 246, 0.14);
+      --accent-blue: #38bdf8;
+      --accent-blue-soft: rgba(56, 189, 248, 0.12);
+      --gradient-accent: linear-gradient(135deg, #a78bfa 0%, #38bdf8 100%);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --max-w: 1080px;
+      --nav-h: 72px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
 
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f0f2f8;
-      color: #1e1e2e;
-      min-height: 100vh;
-      padding: 24px 16px 60px;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.65;
+      overflow-x: hidden;
+      position: relative;
     }
 
-    h1 {
-      text-align: center;
-      font-size: 2rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 8px;
+    /* Subtle grid + ambient radial glow background */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 100%);
+      pointer-events: none;
     }
 
-    .subtitle {
-      text-align: center;
-      color: #6b7280;
-      margin-bottom: 32px;
-      font-size: 0.95rem;
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.45;
     }
 
-    /* ── Cards ───────────────────────────────────────── */
-    .card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 28px 32px;
-      max-width: 820px;
-      margin: 0 auto 24px;
-      box-shadow: 0 2px 12px rgba(79,70,229,.08);
+    .ambient-orb--purple {
+      width: 520px;
+      height: 520px;
+      top: -180px;
+      left: -120px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.28), transparent 70%);
     }
 
-    .card h2 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #4f46e5;
-      margin-bottom: 18px;
+    .ambient-orb--blue {
+      width: 480px;
+      height: 480px;
+      top: 18%;
+      right: -160px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.2), transparent 70%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--gradient-accent);
+      z-index: 100;
+      transition: width 0.08s linear;
+    }
+
+    /* Navigation */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(7, 7, 11, 0.72);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .navbar-inner {
+      max-width: var(--max-w);
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 20px;
     }
 
-    .card h2 .num {
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
-      color: #fff;
-      border-radius: 50%;
-      width: 26px; height: 26px;
-      font-size: 0.8rem;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-
-    /* ── Buttons ─────────────────────────────────────── */
-    .btn {
+    .brand {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 9px 18px;
-      border-radius: 10px;
-      border: none;
-      cursor: pointer;
-      font-size: 0.875rem;
-      font-weight: 600;
-      transition: transform .1s, box-shadow .1s;
-    }
-    .btn:active { transform: scale(.97); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(79,70,229,.35);
-    }
-    .btn-primary:hover { box-shadow: 0 4px 14px rgba(79,70,229,.45); }
-
-    .btn-secondary {
-      background: #ede9fe;
-      color: #4f46e5;
-    }
-    .btn-secondary:hover { background: #ddd6fe; }
-
-    .btn-danger {
-      background: #fee2e2;
-      color: #dc2626;
-      padding: 6px 12px;
-      font-size: 0.8rem;
-    }
-    .btn-danger:hover { background: #fecaca; }
-
-    .btn-preset {
-      background: #f0fdf4;
-      color: #15803d;
-      border: 1.5px solid #bbf7d0;
-      padding: 7px 14px;
-      font-size: 0.82rem;
-    }
-    .btn-preset:hover { background: #dcfce7; }
-
-    /* ── Sample sentence buttons ─────────────────────── */
-    .sample-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    /* ── Text input ──────────────────────────────────── */
-    textarea, input[type="text"], input[type="number"] {
-      border: 1.5px solid #d1d5db;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color .2s;
-      font-family: inherit;
-      background: #fafafa;
-    }
-    textarea:focus, input[type="text"]:focus, input[type="number"]:focus {
-      border-color: #4f46e5;
-      background: #fff;
-    }
-
-    #sentence-input {
-      width: 100%;
-      resize: vertical;
-      min-height: 68px;
-      margin-bottom: 14px;
-    }
-
-    /* ── Status line ─────────────────────────────────── */
-    #status {
-      margin-top: 12px;
-      font-size: 0.875rem;
-      min-height: 20px;
-      color: #6b7280;
-    }
-    #status.loading { color: #d97706; }
-    #status.ready   { color: #16a34a; }
-    #status.error   {
-      color: #dc2626;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
+    .brand-mark {
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
-      padding: 8px 12px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
       font-weight: 600;
+      color: #e2e8f0;
     }
 
-    /* ── Download progress bar ───────────────────────── */
-    #progress-wrap {
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-link {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-link.active {
+      color: #c4b5fd;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cmd-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .cmd-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .cmd-kbd {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.72rem;
+      color: var(--text-primary);
+    }
+
+    .menu-toggle {
       display: none;
-      margin-top: 14px;
-      background: #f3f4f6;
-      border-radius: 999px;
-      height: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+    }
+
+    /* Mobile drawer */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: var(--nav-h);
+      left: 0;
+      right: 0;
+      background: rgba(13, 14, 20, 0.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 16px 24px 24px;
+      z-index: 45;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mobile-menu.open {
+      display: flex;
+    }
+
+    .mobile-menu .nav-link {
+      display: block;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+    }
+
+    /* Main container & sections */
+    main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section {
+      padding: 96px 0;
+      scroll-margin-top: calc(var(--nav-h) + 16px);
+    }
+
+    .section-header {
+      margin-bottom: 40px;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #a78bfa;
+      margin-bottom: 10px;
+    }
+
+    .section-eyebrow::before {
+      content: "";
+      width: 18px;
+      height: 1px;
+      background: var(--gradient-accent);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+
+    /* Interactive Glow Card */
+    .card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
       overflow: hidden;
     }
-    #progress-bar {
-      height: 100%;
-      width: 0%;
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(139, 92, 246, 0.1),
+        transparent 60%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: calc(100vh - 20px);
+      padding-top: calc(var(--nav-h) + 56px);
+      padding-bottom: 72px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 48px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #4f46e5, #7c3aed);
-      transition: width .25s ease;
-    }
-    #progress-label {
-      margin-top: 6px;
-      font-size: 0.78rem;
-      color: #6b7280;
-      display: none;
-    }
-
-    /* ── Spinner animation ───────────────────────────── */
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .spinner {
-      display: inline-block;
-      width: 14px; height: 14px;
-      border: 2px solid #d1d5db;
-      border-top-color: #4f46e5;
-      border-radius: 50%;
-      animation: spin .7s linear infinite;
-      vertical-align: middle;
-      margin-right: 6px;
-    }
-
-    /* ── Probability table ───────────────────────────── */
-    .token-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      font-size: 0.82rem;
+      color: #ddd6fe;
       margin-bottom: 24px;
     }
-    .token-table th {
-      text-align: left;
-      padding: 8px 12px;
-      background: #f5f3ff;
-      color: #4f46e5;
-      font-weight: 700;
-      border-bottom: 2px solid #ede9fe;
-    }
-    .token-table td {
-      padding: 8px 12px;
-      border-bottom: 1px solid #f3f4f6;
-      vertical-align: middle;
-    }
-    .token-table tr:last-child td { border-bottom: none; }
-    .token-table tr:hover td { background: #faf5ff; }
 
-    .token-pill {
-      display: inline-block;
-      background: #ede9fe;
-      color: #4f46e5;
-      border-radius: 6px;
-      padding: 2px 8px;
-      font-family: monospace;
-      font-size: 0.85rem;
-      font-weight: 600;
+    .hero-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      box-shadow: 0 0 10px var(--accent-blue);
     }
 
-    /* ── Steps block ─────────────────────────────────── */
-    .steps-block {
-      background: #faf5ff;
-      border: 1.5px solid #ede9fe;
-      border-radius: 12px;
-      padding: 20px 24px;
-    }
-    .step { margin-bottom: 14px; }
-    .step:last-child { margin-bottom: 0; }
-    .step-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .05em;
-      color: #7c3aed;
-      margin-bottom: 4px;
-    }
-    .step-math {
-      font-family: monospace;
-      font-size: 0.88rem;
-      color: #374151;
-      word-break: break-all;
-      background: #fff;
-      border-radius: 8px;
-      padding: 8px 12px;
-    }
-    .perplexity-value {
-      font-size: 2.4rem;
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 5.5vw, 4.1rem);
       font-weight: 800;
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    /* ── Next-token bars ─────────────────────────────── */
-    .bar-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-    .bar-label {
-      font-family: monospace;
-      font-size: 0.82rem;
-      width: 110px;
-      flex-shrink: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: #374151;
-    }
-    .bar-track {
-      flex: 1;
-      background: #f3f4f6;
-      border-radius: 999px;
-      height: 22px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #818cf8, #a78bfa);
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding-right: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #fff;
-      min-width: 36px;
-      transition: width .4s ease;
-    }
-    .bar-row.top-token .bar-fill {
-      background: linear-gradient(90deg, #4f46e5, #7c3aed);
-    }
-    .bar-row.top-token .bar-label { font-weight: 700; color: #4f46e5; }
-
-    /* ── Section 4: manual rows ──────────────────────── */
-    .manual-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-    .manual-row input[type="text"]   { width: 130px; }
-    .manual-row input[type="number"] { width: 90px; }
-    .manual-row .row-num {
-      width: 24px;
-      text-align: right;
-      color: #9ca3af;
-      font-size: 0.85rem;
-    }
-
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
       margin-bottom: 20px;
     }
 
-    .simulated-label {
-      font-size: 0.72rem;
+    .gradient-text {
+      background: var(--gradient-accent);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.08rem;
+      color: var(--text-secondary);
+      max-width: 540px;
+      margin-bottom: 34px;
+      line-height: 1.7;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all 0.22s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 24px -6px rgba(139, 92, 246, 0.45);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px -6px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Terminal Identity Card */
+    .terminal-card {
+      background: #0b0c12;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .terminal-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .terminal-dot--red { background: #ef4444; opacity: 0.8; }
+    .terminal-dot--yellow { background: #f59e0b; opacity: 0.8; }
+    .terminal-dot--green { background: #10b981; opacity: 0.8; }
+
+    .terminal-filename {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .terminal-body {
+      padding: 22px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      gap: 14px;
+    }
+
+    .line-num {
+      color: #475569;
+      user-select: none;
+      min-width: 18px;
+      text-align: right;
+    }
+
+    .tok-punct { color: #94a3b8; }
+    .tok-key { color: #a78bfa; }
+    .tok-str { color: #7dd3fc; }
+    .tok-bool { color: #c084fc; }
+
+    /* About Section */
+    .about-card {
+      padding: 36px;
+      background: linear-gradient(145deg, rgba(17, 19, 27, 0.95), rgba(13, 14, 20, 0.95));
+    }
+
+    .about-text {
+      font-size: 1.08rem;
+      color: #cbd5e1;
+      line-height: 1.8;
+      max-width: 78ch;
+    }
+
+    .about-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .pill--accent {
+      background: var(--accent-purple-soft);
+      border-color: rgba(139, 92, 246, 0.25);
+      color: #ddd6fe;
+    }
+
+    /* Skills Section */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .skill-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .skill-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-purple-soft);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      color: #c4b5fd;
+    }
+
+    .skill-icon--blue {
+      background: var(--accent-blue-soft);
+      border-color: rgba(56, 189, 248, 0.25);
+      color: #7dd3fc;
+    }
+
+    .skill-name {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .07em;
-      color: #9ca3af;
-      background: #f3f4f6;
-      border-radius: 6px;
-      padding: 2px 8px;
-      margin-left: 8px;
-      vertical-align: middle;
+      letter-spacing: -0.02em;
     }
 
-    /* ── Placeholder text ────────────────────────────── */
-    .placeholder {
-      text-align: center;
-      color: #d1d5db;
+    .skill-meta {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* Projects Section */
+    .project-card {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 32px;
+    }
+
+    .project-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .project-category {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #7dd3fc;
+      background: var(--accent-blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .project-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .project-desc {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      max-width: 65ch;
+    }
+
+    /* Open Source & Contributions */
+    .contrib-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .contrib-side {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .pr-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .pr-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pr-count-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .pr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .pr-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .pr-item:hover {
+      border-color: rgba(167, 139, 250, 0.35);
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .pr-item-title {
       font-size: 0.9rem;
-      padding: 24px 0;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 3px;
     }
 
-    /* ── Responsive ──────────────────────────────────── */
-    @media (max-width: 600px) {
-      .card { padding: 20px 16px; }
-      h1 { font-size: 1.5rem; }
+    .pr-item-repo {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .pr-state {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+
+    .pr-state--open {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .pr-state--closed {
+      background: rgba(139, 92, 246, 0.14);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .pr-status-note {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+      margin-bottom: 18px;
+    }
+
+    .inline-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #c4b5fd;
+      transition: color 0.2s ease;
+    }
+
+    .inline-link:hover {
+      color: #7dd3fc;
+    }
+
+    .contrib-card-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .contrib-card-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #a78bfa;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .contrib-card-desc {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* Education */
+    .edu-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 32px;
+    }
+
+    .edu-icon {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(56, 189, 248, 0.16));
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      color: #e2e8f0;
+    }
+
+    .edu-school {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .edu-degree {
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+
+    /* Contact Section */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .contact-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .contact-label {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .contact-value {
+      font-family: var(--font-display);
+      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-hover);
+      background: rgba(139, 92, 246, 0.15);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 32px 24px 44px;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Command Palette Modal */
+    .palette-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(6px);
+      z-index: 90;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 14vh;
+    }
+
+    .palette-backdrop.open {
+      display: flex;
+    }
+
+    .palette {
+      width: min(520px, calc(100vw - 32px));
+      background: #10121a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+    }
+
+    .palette-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .palette-input {
+      width: 100%;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .palette-list {
+      padding: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .palette-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .palette-item:hover {
+      background: rgba(139, 92, 246, 0.14);
+      color: var(--text-primary);
+    }
+
+    .palette-item-hint {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: #141724;
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 95;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: calc(var(--nav-h) + 36px);
+        gap: 36px;
+        min-height: auto;
+      }
+
+      .contrib-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .nav-links,
+      .cmd-btn {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 760px) {
+      section {
+        padding: 72px 0;
+      }
+
+      .skills-grid,
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .edu-card {
+        flex-direction: column;
+      }
     }
   </style>
 </head>
 <body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="ambient-orb ambient-orb--purple" aria-hidden="true"></div>
+  <div class="ambient-orb ambient-orb--blue" aria-hidden="true"></div>
 
-<h1>🧮 Perplexity Explorer</h1>
-<p class="subtitle">See how a real language model scores any sentence — step by step.</p>
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#home" class="brand" aria-label="Arya Prajapati Home">
+        <span class="brand-mark">AP</span>
+        <span>Arya Prajapati</span>
+      </a>
 
-<!-- ══════════════════════════════════════════════════════
-     SECTION 1 — Type a sentence & run the model
-════════════════════════════════════════════════════════ -->
-<div class="card" id="card-input">
-  <h2><span class="num">1</span> Type a sentence</h2>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a class="nav-link active" href="#home">Home</a></li>
+          <li><a class="nav-link" href="#about">About</a></li>
+          <li><a class="nav-link" href="#skills">Skills</a></li>
+          <li><a class="nav-link" href="#projects">Projects</a></li>
+          <li><a class="nav-link" href="#contributions">Contributions</a></li>
+          <li><a class="nav-link" href="#education">Education</a></li>
+          <li><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </nav>
 
-  <!-- Sample sentence quick-fill buttons -->
-  <div class="sample-row">
-    <button class="btn btn-secondary" onclick="fillSample('I love Python')">I love Python</button>
-    <button class="btn btn-secondary" onclick="fillSample('Python love I')">Python love I</button>
-    <button class="btn btn-secondary" onclick="fillSample('The capital of France is Paris')">The capital of France is Paris</button>
+      <div class="nav-actions">
+        <button class="cmd-btn" id="openPaletteBtn" type="button" aria-label="Open quick navigation">
+          <span>Jump</span>
+          <span class="cmd-kbd">⌘K</span>
+        </button>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+    <a class="nav-link" href="#home">Home</a>
+    <a class="nav-link" href="#about">About Me</a>
+    <a class="nav-link" href="#skills">Skills</a>
+    <a class="nav-link" href="#projects">Projects</a>
+    <a class="nav-link" href="#contributions">Open Source &amp; Contributions</a>
+    <a class="nav-link" href="#education">Education</a>
+    <a class="nav-link" href="#contact">Contact</a>
   </div>
 
-  <!-- The main text input -->
-  <textarea id="sentence-input" placeholder="Type your sentence here…">I love Python</textarea>
+  <main>
+    <!-- 1. Home -->
+    <section id="home" class="hero">
+      <div class="reveal visible">
+        <div class="hero-badge">
+          <span class="hero-badge-dot" aria-hidden="true"></span>
+          <span>Computer Science (AI/ML) · Newton School of Technology</span>
+        </div>
+        <h1 class="hero-title">
+          Hi, I'm <span class="gradient-text">Arya Prajapati</span>.
+        </h1>
+        <p class="hero-subtitle">
+          Computer Science student focusing on Artificial Intelligence and Machine Learning. Interested in programming, problem-solving, and building AI-powered web applications.
+        </p>
+        <div class="hero-cta">
+          <a href="#projects" class="btn btn-primary">
+            <span>View Projects</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </a>
+          <a href="https://github.com/aryaprajapati66" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+            </svg>
+            <span>GitHub Profile</span>
+          </a>
+        </div>
+      </div>
 
-  <!-- Run button -->
-  <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-    <button class="btn btn-primary" id="calc-btn" onclick="runModel()">▶ Calculate perplexity</button>
-    <span id="status">Model not loaded yet — click the button to start.</span>
+      <div class="terminal-card reveal visible" aria-label="Developer profile summary">
+        <div class="terminal-header">
+          <div class="terminal-dots" aria-hidden="true">
+            <span class="terminal-dot terminal-dot--red"></span>
+            <span class="terminal-dot terminal-dot--yellow"></span>
+            <span class="terminal-dot terminal-dot--green"></span>
+          </div>
+          <span class="terminal-filename">profile.json</span>
+        </div>
+        <div class="terminal-body">
+          <div class="code-line"><span class="line-num">1</span><span><span class="tok-punct">{</span></span></div>
+          <div class="code-line"><span class="line-num">2</span><span>&nbsp;&nbsp;<span class="tok-key">"name"</span><span class="tok-punct">:</span> <span class="tok-str">"Arya Prajapati"</span><span class="tok-punct">,</span></span></div>
+          <div class="code-line"><span class="line-num">3</span><span>&nbsp;&nbsp;<span class="tok-key">"institution"</span><span class="tok-punct">:</span> <span class="tok-str">"Newton School of Technology"</span><span class="tok-punct">,</span></span></div>
+          <div class="code-line"><span class="line-num">4</span><span>&nbsp;&nbsp;<span class="tok-key">"field"</span><span class="tok-punct">:</span> <span class="tok-str">"Computer Science (AI/ML)"</span><span class="tok-punct">,</span></span></div>
+          <div class="code-line"><span class="line-num">5</span><span>&nbsp;&nbsp;<span class="tok-key">"skills"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-str">"Python"</span><span class="tok-punct">,</span> <span class="tok-str">"GitHub"</span><span class="tok-punct">,</span> <span class="tok-str">"Hindi"</span><span class="tok-punct">],</span></span></div>
+          <div class="code-line"><span class="line-num">6</span><span>&nbsp;&nbsp;<span class="tok-key">"github"</span><span class="tok-punct">:</span> <span class="tok-str">"aryaprajapati66"</span><span class="tok-punct">,</span></span></div>
+          <div class="code-line"><span class="line-num">7</span><span>&nbsp;&nbsp;<span class="tok-key">"student_id"</span><span class="tok-punct">:</span> <span class="tok-str">"e26b07f0742"</span></span></div>
+          <div class="code-line"><span class="line-num">8</span><span><span class="tok-punct">}</span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. About Me -->
+    <section id="about" class="reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">01 / Introduction</span>
+        <h2 class="section-title">About Me</h2>
+      </div>
+      <div class="card about-card">
+        <p class="about-text">
+          Hi, I'm Arya Prajapati, a Computer Science student at Newton School of Technology, focusing on Artificial Intelligence and Machine Learning. I'm interested in programming, problem-solving, and building AI-powered web applications. I work with Python and GitHub and enjoy learning through practical projects, coding challenges, and open-source contributions.
+        </p>
+        <div class="about-tags">
+          <span class="pill pill--accent">Artificial Intelligence &amp; ML</span>
+          <span class="pill">Problem Solving</span>
+          <span class="pill">AI-Powered Web Apps</span>
+          <span class="pill">Open Source</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Skills -->
+    <section id="skills" class="reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">02 / Capabilities</span>
+        <h2 class="section-title">Skills</h2>
+      </div>
+      <div class="skills-grid">
+        <article class="card skill-card">
+          <div class="skill-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="skill-name">Python</h3>
+            <p class="skill-meta">Programming &amp; AI/ML development</p>
+          </div>
+        </article>
+
+        <article class="card skill-card">
+          <div class="skill-icon skill-icon--blue" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="18" r="3" />
+              <circle cx="6" cy="6" r="3" />
+              <path d="M13 6h3a2 2 0 0 1 2 2v7" />
+              <line x1="6" y1="9" x2="6" y2="21" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="skill-name">GitHub</h3>
+            <p class="skill-meta">Version control &amp; open-source collaboration</p>
+          </div>
+        </article>
+
+        <article class="card skill-card">
+          <div class="skill-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 8l6 6" />
+              <path d="M4 14l6-6 2-3" />
+              <path d="M2 5h12" />
+              <path d="M7 2h1" />
+              <path d="M22 22l-5-10-5 10" />
+              <path d="M14 18h6" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="skill-name">Hindi</h3>
+            <p class="skill-meta">Language &amp; communication</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Projects -->
+    <section id="projects" class="reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">03 / Selected Work</span>
+        <h2 class="section-title">Projects</h2>
+      </div>
+      <article class="card project-card">
+        <div class="project-top">
+          <span class="project-category">AI / Web Development</span>
+        </div>
+        <h3 class="project-title">AI-Based Streetwear Website</h3>
+        <p class="project-desc">
+          An AI-based website project focused on streetwear.
+        </p>
+      </article>
+    </section>
+
+    <!-- 5. Open Source & Contributions -->
+    <section id="contributions" class="reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">04 / Community &amp; Coding</span>
+        <h2 class="section-title">Open Source &amp; Contributions</h2>
+      </div>
+
+      <div class="contrib-layout">
+        <!-- GitHub Pull Requests -->
+        <article class="card">
+          <div class="pr-header">
+            <div class="pr-title-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="18" r="3" />
+                <circle cx="6" cy="6" r="3" />
+                <circle cx="6" cy="18" r="3" />
+                <line x1="6" y1="9" x2="6" y2="15" />
+                <path d="M13 6h3a2 2 0 0 1 2 2v7" />
+              </svg>
+              <h3 class="contrib-card-title" style="margin-bottom:0;">GitHub Pull Requests</h3>
+            </div>
+            <span class="pr-count-badge" id="prCountBadge">Verifying via GitHub API…</span>
+          </div>
+
+          <div id="prContainer">
+            <div class="pr-status-note">
+              Checking public pull requests for <strong>@aryaprajapati66</strong>…
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:18px; align-items:center;">
+            <a href="https://github.com/aryaprajapati66" target="_blank" rel="noopener noreferrer" class="inline-link">
+              <span>github.com/aryaprajapati66</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+            </a>
+            <a href="https://github.com/pulls?q=is%3Apr+author%3Aaryaprajapati66" target="_blank" rel="noopener noreferrer" class="inline-link">
+              <span>View PRs on GitHub</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- ICPC & SHI -->
+        <div class="contrib-side">
+          <article class="card">
+            <span class="contrib-card-tag">Competitive Programming</span>
+            <h3 class="contrib-card-title">ICPC</h3>
+            <p class="contrib-card-desc">
+              Participated in the International Collegiate Programming Contest (ICPC), engaging in algorithmic problem-solving and coding challenges.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="contrib-card-tag">Technical Participation</span>
+            <h3 class="contrib-card-title">SHI</h3>
+            <p class="contrib-card-desc">
+              Participated in SHI, collaborating and learning through hands-on technical problem-solving.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Education -->
+    <section id="education" class="reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">05 / Academic Background</span>
+        <h2 class="section-title">Education</h2>
+      </div>
+      <article class="card edu-card">
+        <div class="edu-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="edu-school">Newton School of Technology</h3>
+          <p class="edu-degree">Computer Science – Artificial Intelligence &amp; Machine Learning (AI/ML)</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- 7. Contact -->
+    <section id="contact" class="reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">06 / Get in Touch</span>
+        <h2 class="section-title">Contact</h2>
+      </div>
+      <div class="contact-grid">
+        <div class="card contact-card">
+          <div>
+            <div class="contact-label">Email / Student ID</div>
+            <div class="contact-value" id="studentIdValue">e26b07f0742</div>
+          </div>
+          <button class="icon-btn" id="copyIdBtn" type="button" aria-label="Copy Email or Student ID">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+          </button>
+        </div>
+
+        <a href="https://github.com/aryaprajapati66" target="_blank" rel="noopener noreferrer" class="card contact-card">
+          <div>
+            <div class="contact-label">GitHub</div>
+            <div class="contact-value">github.com/aryaprajapati66</div>
+          </div>
+          <span class="icon-btn" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+          </span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© <span id="year"></span> Arya Prajapati</span>
+    <span>Newton School of Technology · Computer Science (AI/ML)</span>
+  </footer>
+
+  <!-- Quick Jump Command Palette -->
+  <div class="palette-backdrop" id="paletteBackdrop" role="dialog" aria-modal="true" aria-label="Quick navigation">
+    <div class="palette">
+      <div class="palette-head">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input class="palette-input" id="paletteInput" type="text" placeholder="Jump to section…" autocomplete="off" />
+      </div>
+      <div class="palette-list" id="paletteList"></div>
+    </div>
   </div>
 
-  <!-- Download progress bar (hidden until download starts) -->
-  <div id="progress-wrap"><div id="progress-bar"></div></div>
-  <div id="progress-label"></div>
-</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- ══════════════════════════════════════════════════════
-     SECTION 2 — Token probability table + perplexity
-════════════════════════════════════════════════════════ -->
-<div class="card" id="card-probs">
-  <h2><span class="num">2</span> Probability of each token → Perplexity</h2>
-  <div id="model-results">
-    <p class="placeholder">Results will appear here after you click "Calculate perplexity".</p>
-  </div>
-</div>
+  <script>
+    (function () {
+      const yearEl = document.getElementById("year");
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-<!-- ══════════════════════════════════════════════════════
-     SECTION 3 — What does the model predict next?
-════════════════════════════════════════════════════════ -->
-<div class="card" id="card-next">
-  <h2><span class="num">3</span> What does the model predict next?</h2>
-  <div id="next-token-results">
-    <p class="placeholder">Top next-token predictions will appear here.</p>
-  </div>
-</div>
+      // Scroll progress bar & active nav link
+      const progressEl = document.getElementById("scrollProgress");
+      const sections = Array.from(document.querySelectorAll("main section[id]"));
+      const navLinks = Array.from(document.querySelectorAll(".navbar .nav-link"));
 
-<!-- ══════════════════════════════════════════════════════
-     SECTION 4 — Try it by hand (simulated)
-════════════════════════════════════════════════════════ -->
-<div class="card" id="card-manual">
-  <h2>
-    <span class="num">4</span>
-    Try it by hand
-    <span class="simulated-label">Simulated, not from the model</span>
-  </h2>
+      function updateScrollUI() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        if (progressEl) progressEl.style.width = pct + "%";
 
-  <!-- Preset buttons for section 4 -->
-  <div class="preset-row">
-    <button class="btn btn-preset" onclick="applyPreset('love')">I love Python (0.5, 0.8, 0.2)</button>
-    <button class="btn btn-preset" onclick="applyPreset('uniform')">All 1/8 (8 × 0.125)</button>
-    <button class="btn btn-preset" onclick="applyPreset('surprise')">One surprising word (0.9, 0.9, 0.9, 0.01)</button>
-  </div>
-
-  <!-- Rows of token + probability inputs -->
-  <div id="manual-rows"></div>
-
-  <!-- Add token button -->
-  <button class="btn btn-secondary" style="margin-top:8px" onclick="addManualRow()">+ Add token</button>
-
-  <!-- Live table + steps for section 4 -->
-  <div id="manual-results" style="margin-top:24px"></div>
-</div>
-
-<!-- ══════════════════════════════════════════════════════
-     ALL JAVASCRIPT (ES module for Transformers.js)
-════════════════════════════════════════════════════════ -->
-<script type="module">
-  // ── Imports from Hugging Face Transformers.js (CDN) ──
-  import {
-    AutoTokenizer,
-    AutoModelForCausalLM,
-    Tensor,
-    env
-  } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
-
-  // Allow downloading models from the HuggingFace Hub
-  env.allowRemoteModels  = true;
-  env.allowLocalModels   = false;
-
-  // ── Cached model and tokenizer (loaded once) ─────────
-  let tokenizer = null;
-  let model     = null;
-
-  // ── Helpers: set status line ─────────────────────────
-  function setStatus(msg, cls = "") {
-    const el = document.getElementById("status");
-    el.innerHTML = msg;   // allow <span class="spinner"> inside
-    el.className = cls;
-  }
-
-  // ── Progress bar helpers ──────────────────────────────
-  // Shows / updates the download bar based on Transformers.js progress events
-  const progressWrap  = document.getElementById("progress-wrap");
-  const progressBar   = document.getElementById("progress-bar");
-  const progressLabel = document.getElementById("progress-label");
-
-  // Track per-file progress: { filename → { loaded, total } }
-  const fileProgress = {};
-
-  function showProgress() {
-    progressWrap.style.display  = "block";
-    progressLabel.style.display = "block";
-  }
-  function hideProgress() {
-    progressWrap.style.display  = "none";
-    progressLabel.style.display = "none";
-    progressBar.style.width     = "0%";
-    for (const k in fileProgress) delete fileProgress[k];
-  }
-
-  // Called by Transformers.js for each chunk downloaded
-  function onProgress(evt) {
-    // evt = { status, file, loaded, total, name, … }
-    if (evt.status !== "progress" || !evt.file) return;
-
-    fileProgress[evt.file] = { loaded: evt.loaded || 0, total: evt.total || 0 };
-
-    // Sum all files for an aggregate percentage
-    let totalLoaded = 0, totalBytes = 0;
-    for (const f of Object.values(fileProgress)) {
-      totalLoaded += f.loaded;
-      totalBytes  += f.total;
-    }
-
-    const pct = totalBytes > 0 ? Math.round((totalLoaded / totalBytes) * 100) : 0;
-    progressBar.style.width = pct + "%";
-
-    // Human-readable MB label
-    const mb  = (totalLoaded / 1048576).toFixed(1);
-    const tot = totalBytes > 0 ? (totalBytes / 1048576).toFixed(1) + " MB" : "…";
-    const fname = evt.file.split("/").pop(); // just the filename
-    progressLabel.textContent = `${fname}  ${mb} / ${tot}  (${pct}%)`;
-  }
-
-  // ── Numerically stable softmax (loop, not spread) ────
-  // Using a loop avoids stack overflow on 50k-element vocab arrays
-  function softmax(arr) {
-    let max = -Infinity;
-    for (let i = 0; i < arr.length; i++) if (arr[i] > max) max = arr[i];
-    let sum = 0;
-    const out = new Float64Array(arr.length);
-    for (let i = 0; i < arr.length; i++) { out[i] = Math.exp(arr[i] - max); sum += out[i]; }
-    for (let i = 0; i < arr.length; i++) out[i] /= sum;
-    return out;
-  }
-
-  // ── Fill textarea from a sample button ───────────────
-  window.fillSample = function(text) {
-    document.getElementById("sentence-input").value = text;
-  };
-
-  // ── Escape HTML special characters ────────────────────
-  function escHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  // ── Main: load model (once) + run inference ───────────
-  window.runModel = async function() {
-    const sentence = document.getElementById("sentence-input").value.trim();
-    if (!sentence) { setStatus("Please type a sentence first.", "error"); return; }
-
-    // ── Load tokenizer + model on first use ───────────
-    if (!tokenizer || !model) {
-      const btn = document.getElementById("calc-btn");
-      btn.disabled = true;                        // prevent double-click
-      btn.style.opacity = "0.6";
-
-      setStatus('<span class="spinner"></span>Downloading the model… (first load ~50 MB)', "loading");
-      showProgress();
-
-      try {
-        // progress_callback fires for every downloaded chunk
-        tokenizer = await AutoTokenizer.from_pretrained(
-          "Xenova/distilgpt2",
-          { progress_callback: onProgress }
-        );
-        setStatus('<span class="spinner"></span>Tokenizer ready — loading weights…', "loading");
-
-        model = await AutoModelForCausalLM.from_pretrained(
-          "Xenova/distilgpt2",
-          { dtype: "q8", progress_callback: onProgress }   // q8 = ~50 MB
-        );
-
-        hideProgress();
-        btn.disabled    = false;
-        btn.style.opacity = "1";
-        setStatus("✅ Model ready", "ready");
-      } catch (err) {
-        hideProgress();
-        btn.disabled    = false;
-        btn.style.opacity = "1";
-        tokenizer = null; model = null;           // allow retry
-        setStatus("❌ Error loading model: " + err.message, "error");
-        console.error(err);
-        return;
+        let currentId = sections[0]?.id || "home";
+        for (const sec of sections) {
+          if (scrollTop >= sec.offsetTop - 160) {
+            currentId = sec.id;
+          }
+        }
+        navLinks.forEach((link) => {
+          const href = link.getAttribute("href");
+          link.classList.toggle("active", href === "#" + currentId);
+        });
       }
-    }
 
-    setStatus('<span class="spinner"></span>Running inference…', "loading");
+      window.addEventListener("scroll", updateScrollUI, { passive: true });
+      updateScrollUI();
 
-    try {
-      // ── Step A: tokenise the sentence ─────────────────
-      // In Transformers.js v3, calling tokenizer(text) returns
-      // { input_ids, attention_mask, … } where input_ids is a Tensor.
-      // We extract the raw id list from its .data property.
-      const encoded     = await tokenizer(sentence, { add_special_tokens: false });
-      const sentenceIds = Array.from(encoded.input_ids.data).map(Number);
-      // sentenceIds is now a plain JS number array, e.g. [40, 1842, 11361]
+      // Mobile menu toggle
+      const menuToggle = document.getElementById("menuToggle");
+      const mobileMenu = document.getElementById("mobileMenu");
+      if (menuToggle && mobileMenu) {
+        menuToggle.addEventListener("click", () => {
+          const isOpen = mobileMenu.classList.toggle("open");
+          menuToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+        mobileMenu.querySelectorAll("a").forEach((a) => {
+          a.addEventListener("click", () => {
+            mobileMenu.classList.remove("open");
+            menuToggle.setAttribute("aria-expanded", "false");
+          });
+        });
+      }
 
-      // ── Step B: prepend BOS (50256) ───────────────────
-      // This lets position 0 predict the first real token
-      const BOS      = 50256;
-      const inputIds = [BOS, ...sentenceIds];
+      // Reveal on scroll
+      const revealEls = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add("visible"));
+      }
 
-      // ── Step C: build input tensor [1, seqLen] ────────
-      const inputTensor = new Tensor(
-        "int64",
-        BigInt64Array.from(inputIds.map(BigInt)),
-        [1, inputIds.length]
-      );
-
-      // ── Step D: build attention_mask and position_ids ─────
-      // attention_mask: all 1s — tell the model every token is real (not padding)
-      const attMask = new Tensor(
-        "int64",
-        BigInt64Array.from(inputIds.map(() => 1n)),
-        [1, inputIds.length]
-      );
-
-      // position_ids: 0, 1, 2, … seqLen-1 — absolute position of each token
-      const posIds = new Tensor(
-        "int64",
-        BigInt64Array.from(inputIds.map((_, i) => BigInt(i))),
-        [1, inputIds.length]
-      );
-
-      // ── Step E: forward pass → logits [1, seqLen, vocab] ─
-      const output    = await model({
-        input_ids:      inputTensor,
-        attention_mask: attMask,
-        position_ids:   posIds
+      // Subtle mouse-tracking radial glow on cards
+      document.querySelectorAll(".card").forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+          card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+        });
       });
-      const logits    = output.logits;          // Tensor, flat data in .data
-      const seqLen    = inputIds.length;
-      const vocabSize = logits.dims[2];         // 50257 for distilgpt2
 
-      // logits.data is a Float32Array laid out as [batch=0, pos, vocab]
-      // For batch 0: flat index = pos * vocabSize + tokenId
-      function getLogitRow(pos) {
-        // Returns a typed subarray view (no copy) for one position
-        const start = pos * vocabSize;
-        return logits.data.subarray(start, start + vocabSize);
+      // Toast helper & Copy Student ID / Email
+      const toastEl = document.getElementById("toast");
+      let toastTimer;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
       }
 
-      // ── Step E: probability of each real token ─────────
-      // token sentenceIds[i] sits at position i+1 in inputIds.
-      // The logits that predict it are at position i (the token BEFORE it).
-      const tokens = [];
-      for (let i = 0; i < sentenceIds.length; i++) {
-        const tokenId  = sentenceIds[i];
-        const row      = getLogitRow(i);       // logits before this token
-        const probs    = softmax(row);
-        const prob     = probs[tokenId];
-        // decode a single token id back to a string
-        const label    = tokenizer.decode([tokenId], { skip_special_tokens: false });
-        tokens.push({ label, prob });
+      const copyBtn = document.getElementById("copyIdBtn");
+      const studentIdEl = document.getElementById("studentIdValue");
+      if (copyBtn && studentIdEl) {
+        copyBtn.addEventListener("click", async () => {
+          const val = studentIdEl.textContent.trim();
+          try {
+            await navigator.clipboard.writeText(val);
+            showToast("Copied to clipboard: " + val);
+          } catch {
+            showToast("Student ID: " + val);
+          }
+        });
       }
 
-      // ── Step F: top-8 next tokens after the last position ─
-      const lastRow   = getLogitRow(seqLen - 1);
-      const lastProbs = softmax(lastRow);
+      // Command Palette (⌘K / Ctrl+K)
+      const paletteBackdrop = document.getElementById("paletteBackdrop");
+      const openPaletteBtn = document.getElementById("openPaletteBtn");
+      const paletteInput = document.getElementById("paletteInput");
+      const paletteList = document.getElementById("paletteList");
 
-      // Find top-8 indices by sorting a plain index array
-      const top8 = Array.from({ length: vocabSize }, (_, i) => i)
-        .sort((a, b) => lastProbs[b] - lastProbs[a])
-        .slice(0, 8)
-        .map(id => ({
-          label: tokenizer.decode([id], { skip_special_tokens: false }),
-          prob:  lastProbs[id]
-        }));
+      const paletteTargets = [
+        { label: "Home", href: "#home", hint: "00" },
+        { label: "About Me", href: "#about", hint: "01" },
+        { label: "Skills", href: "#skills", hint: "02" },
+        { label: "Projects — AI-Based Streetwear Website", href: "#projects", hint: "03" },
+        { label: "Open Source & Contributions", href: "#contributions", hint: "04" },
+        { label: "Education — Newton School of Technology", href: "#education", hint: "05" },
+        { label: "Contact", href: "#contact", hint: "06" },
+        { label: "GitHub Profile (@aryaprajapati66)", href: "https://github.com/aryaprajapati66", hint: "external", external: true }
+      ];
 
-      // ── Render all three output sections ─────────────
-      renderTokenResults("model-results", tokens);
-      renderNextTokens(top8);
-      setStatus("✅ Done — model output above", "ready");
-      const btn2 = document.getElementById("calc-btn");
-      btn2.disabled = false; btn2.style.opacity = "1";
+      function renderPalette(query = "") {
+        if (!paletteList) return;
+        const q = query.trim().toLowerCase();
+        const filtered = paletteTargets.filter((item) => item.label.toLowerCase().includes(q));
+        paletteList.innerHTML = "";
+        if (!filtered.length) {
+          paletteList.innerHTML = '<div style="padding:12px;color:var(--text-muted);font-size:0.86rem;">No matching sections</div>';
+          return;
+        }
+        filtered.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "palette-item";
+          btn.innerHTML = `<span>${item.label}</span><span class="palette-item-hint">${item.hint}</span>`;
+          btn.addEventListener("click", () => {
+            closePalette();
+            if (item.external) {
+              window.open(item.href, "_blank", "noopener,noreferrer");
+            } else {
+              const target = document.querySelector(item.href);
+              if (target) target.scrollIntoView({ behavior: "smooth" });
+            }
+          });
+          paletteList.appendChild(btn);
+        });
+      }
 
-    } catch (err) {
-      setStatus("❌ Inference error: " + err.message, "error");
-      console.error(err);
-      const btn = document.getElementById("calc-btn");
-      btn.disabled = false; btn.style.opacity = "1";
-    }
-  };
+      function openPalette() {
+        if (!paletteBackdrop) return;
+        paletteBackdrop.classList.add("open");
+        if (paletteInput) {
+          paletteInput.value = "";
+          renderPalette("");
+          setTimeout(() => paletteInput.focus(), 20);
+        }
+      }
 
-  // ══════════════════════════════════════════════════════
-  // Shared rendering helpers
-  // ══════════════════════════════════════════════════════
+      function closePalette() {
+        if (paletteBackdrop) paletteBackdrop.classList.remove("open");
+      }
 
-  // ── Render token probability table + 3-step perplexity ─
-  function renderTokenResults(containerId, tokens) {
-    const container = document.getElementById(containerId);
-    if (!tokens || tokens.length === 0) {
-      container.innerHTML = '<p class="placeholder">No tokens to display.</p>';
-      return;
-    }
+      if (openPaletteBtn) openPaletteBtn.addEventListener("click", openPalette);
+      if (paletteBackdrop) {
+        paletteBackdrop.addEventListener("click", (e) => {
+          if (e.target === paletteBackdrop) closePalette();
+        });
+      }
+      if (paletteInput) {
+        paletteInput.addEventListener("input", (e) => renderPalette(e.target.value));
+      }
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          paletteBackdrop?.classList.contains("open") ? closePalette() : openPalette();
+        } else if (e.key === "Escape") {
+          closePalette();
+        }
+      });
 
-    // Build table rows and accumulate values
-    const invPs    = [];
-    let   negLnSum = 0;
-    let   tableRows = "";
+      // Live verified GitHub Pull Requests fetch (no fabricated/estimated numbers)
+      async function loadGitHubPRs() {
+        const badge = document.getElementById("prCountBadge");
+        const container = document.getElementById("prContainer");
+        if (!badge || !container) return;
 
-    tokens.forEach((t, i) => {
-      const p    = Math.max(t.prob, 1e-10);   // guard against 0
-      const invP = 1 / p;
-      invPs.push(invP);
-      negLnSum  += -Math.log(p);
+        try {
+          const res = await fetch(
+            "https://api.github.com/search/issues?q=author:aryaprajapati66+type:pr&sort=created&order=desc&per_page=5",
+            { headers: { Accept: "application/vnd.github+json" } }
+          );
+          if (!res.ok) throw new Error("GitHub API status " + res.status);
+          const data = await res.json();
+          const total = typeof data.total_count === "number" ? data.total_count : null;
+          const items = Array.isArray(data.items) ? data.items : [];
 
-      // Replace plain spaces with the visible ␣ symbol
-      const display = String(t.label).replace(/ /g, "␣");
+          if (total === null) throw new Error("Unverified response");
 
-      tableRows += `
-        <tr>
-          <td style="color:#9ca3af">${i + 1}</td>
-          <td><span class="token-pill">${escHtml(display)}</span></td>
-          <td>${p.toFixed(6)}</td>
-          <td>${invP.toFixed(4)}</td>
-        </tr>`;
-    });
+          badge.textContent = `${total} public PR${total === 1 ? "" : "s"}`;
 
-    const tableHtml = `
-      <table class="token-table">
-        <thead><tr><th>#</th><th>Token</th><th>Probability P</th><th>1/P</th></tr></thead>
-        <tbody>${tableRows}</tbody>
-      </table>`;
+          if (items.length === 0) {
+            container.innerHTML = `
+              <div class="pr-status-note">
+                0 public pull requests found on GitHub for <strong>@aryaprajapati66</strong>.
+              </div>`;
+            return;
+          }
 
-    // ── Step 1: show the multiplication ───────────────
-    const N       = tokens.length;
-    const pplx    = Math.exp(negLnSum / N);   // log-space → no overflow
-    const product = invPs.reduce((a, b) => a * b, 1);
+          const list = document.createElement("div");
+          list.className = "pr-list";
+          items.forEach((pr) => {
+            const repoPath = (pr.repository_url || "").replace("https://api.github.com/repos/", "");
+            const a = document.createElement("a");
+            a.href = pr.html_url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.className = "pr-item";
 
-    const parts   = invPs.map(v => v.toFixed(4));
-    const multStr = parts.length > 6
-      ? parts.slice(0, 6).join(" × ") + ` × … (${parts.length} total)`
-      : parts.join(" × ");
-    const productStr = product > 1e9
-      ? product.toExponential(4)
-      : product.toFixed(4);
+            const left = document.createElement("div");
+            const title = document.createElement("span");
+            title.className = "pr-item-title";
+            title.textContent = pr.title || "Pull Request";
+            const repo = document.createElement("span");
+            repo.className = "pr-item-repo";
+            repo.textContent = repoPath || "GitHub";
+            left.appendChild(title);
+            left.appendChild(repo);
 
-    const stepsHtml = `
-      <div class="steps-block">
-        <div class="step">
-          <div class="step-label">Step 1 — Multiply all 1/P values</div>
-          <div class="step-math">${escHtml(multStr)} = ${escHtml(productStr)}</div>
-        </div>
-        <div class="step">
-          <div class="step-label">Step 2 — Number of tokens</div>
-          <div class="step-math">N = ${N}</div>
-        </div>
-        <div class="step">
-          <div class="step-label">Step 3 — Perplexity = (product)<sup>1/N</sup></div>
-          <div class="step-math" style="margin-bottom:10px">
-            = exp( average of −ln P ) &nbsp;← log-space to avoid overflow
-          </div>
-          <div class="perplexity-value">${pplx.toFixed(4)}</div>
-        </div>
-      </div>`;
+            const state = document.createElement("span");
+            const stateVal = pr.state === "open" ? "open" : "closed";
+            state.className = `pr-state pr-state--${stateVal}`;
+            state.textContent = pr.pull_request && pr.pull_request.merged_at ? "merged" : stateVal;
 
-    container.innerHTML = tableHtml + stepsHtml;
-  }
+            a.appendChild(left);
+            a.appendChild(state);
+            list.appendChild(a);
+          });
 
-  // ── Render top-8 next-token horizontal bar chart ──────
-  function renderNextTokens(topTokens) {
-    const container = document.getElementById("next-token-results");
-    if (!topTokens || topTokens.length === 0) {
-      container.innerHTML = '<p class="placeholder">No predictions available.</p>';
-      return;
-    }
+          container.innerHTML = "";
+          container.appendChild(list);
+        } catch {
+          badge.textContent = "GitHub Profile";
+          container.innerHTML = `
+            <div class="pr-status-note">
+              Live public pull request data could not be loaded right now. View verified pull requests directly on GitHub.
+            </div>`;
+        }
+      }
 
-    const maxProb = topTokens[0].prob;
-    let html = "";
-
-    topTokens.forEach((t, i) => {
-      const pct    = (t.prob * 100).toFixed(2);
-      const barPct = maxProb > 0 ? (t.prob / maxProb * 100).toFixed(1) : "0";
-      const disp   = String(t.label).replace(/ /g, "␣") || "⬜";
-      const isTop  = i === 0;
-
-      html += `
-        <div class="bar-row${isTop ? " top-token" : ""}">
-          <div class="bar-label" title="${escHtml(disp)}">${escHtml(disp)}</div>
-          <div class="bar-track">
-            <div class="bar-fill" style="width:${barPct}%">${pct}%</div>
-          </div>
-        </div>`;
-    });
-
-    container.innerHTML = html;
-  }
-
-  // ══════════════════════════════════════════════════════
-  // SECTION 4 — Manual / simulated perplexity calculator
-  // ══════════════════════════════════════════════════════
-
-  // Internal array of { name, prob } objects
-  let manualTokens = [
-    { name: "I",      prob: 0.5  },
-    { name: "love",   prob: 0.8  },
-    { name: "Python", prob: 0.2  }
-  ];
-
-  // ── Preset datasets ───────────────────────────────────
-  const PRESETS = {
-    love:     [
-      { name: "I",      prob: 0.5  },
-      { name: "love",   prob: 0.8  },
-      { name: "Python", prob: 0.2  }
-    ],
-    uniform:  Array.from({ length: 8 }, (_, i) => ({ name: `t${i+1}`, prob: 0.125 })),
-    surprise: [
-      { name: "good",   prob: 0.9  },
-      { name: "day",    prob: 0.9  },
-      { name: "today",  prob: 0.9  },
-      { name: "WOMBAT", prob: 0.01 }
-    ]
-  };
-
-  // ── Preset button handler ─────────────────────────────
-  window.applyPreset = function(key) {
-    manualTokens = PRESETS[key].map(r => ({ ...r }));
-    renderManualRows();
-    renderManual();
-  };
-
-  // ── Add a new blank row ───────────────────────────────
-  window.addManualRow = function() {
-    manualTokens.push({ name: "token", prob: 0.5 });
-    renderManualRows();
-    renderManual();
-  };
-
-  // ── Remove a row by index ─────────────────────────────
-  window.removeManualRow = function(idx) {
-    if (manualTokens.length <= 1) return; // keep at least one row
-    manualTokens.splice(idx, 1);
-    renderManualRows();
-    renderManual();
-  };
-
-  // ── Handle live edits (called by oninput) ─────────────
-  window.updateManualToken = function(idx, field, value) {
-    if (field === "name") {
-      manualTokens[idx].name = value;
-    } else {
-      let p = parseFloat(value);
-      if (isNaN(p) || p <= 0) p = 0.001;
-      if (p > 1)              p = 1;
-      manualTokens[idx].prob = p;
-    }
-    renderManual(); // only re-render table, not inputs (keeps keyboard focus)
-  };
-
-  // ── Rebuild the input rows ────────────────────────────
-  function renderManualRows() {
-    const container = document.getElementById("manual-rows");
-    let html = "";
-    manualTokens.forEach((t, i) => {
-      html += `
-        <div class="manual-row" id="mrow-${i}">
-          <span class="row-num">${i + 1}.</span>
-          <input type="text"
-            value="${escHtml(t.name)}"
-            placeholder="token"
-            oninput="updateManualToken(${i}, 'name', this.value)"
-          />
-          <span style="color:#9ca3af; font-size:.85rem">P&nbsp;=</span>
-          <input type="number"
-            min="0.001" max="1" step="0.001"
-            value="${t.prob}"
-            oninput="updateManualToken(${i}, 'prob', this.value)"
-          />
-          <button class="btn btn-danger" onclick="removeManualRow(${i})">Remove</button>
-        </div>`;
-    });
-    container.innerHTML = html;
-  }
-
-  // ── Re-render only the results table (not the inputs) ─
-  function renderManual() {
-    const tokens = manualTokens.map(t => ({
-      label: t.name,
-      prob:  Math.max(t.prob, 1e-10)
-    }));
-    renderTokenResults("manual-results", tokens);
-  }
-
-  // ── Initialise section 4 on page load ─────────────────
-  renderManualRows();
-  renderManual();
-
-</script>
+      loadGitHubPRs();
+    })();
+  </script>
 </body>
 </html>
